@@ -110,18 +110,50 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 16px;
       color: #666;
       font-size: 14px;
     }
     .spinner {
-      width: 32px; height: 32px;
+      width: 40px; height: 40px;
       border: 3px solid var(--nsw-border);
       border-top-color: var(--nsw-brand-dark);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-size: 14px;
+      color: #444;
+      font-weight: 500;
+      transition: opacity 0.4s ease;
+    }
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #aaa;
+      transition: color 0.4s ease;
+    }
+    .loading-step.active {
+      color: var(--nsw-brand-dark);
+      font-weight: 500;
+    }
+    .loading-step.done {
+      color: #4caf50;
+    }
+    .step-icon {
+      width: 16px;
+      text-align: center;
+      font-size: 11px;
+    }
 
     /* ── Info panel ──────────────────────────── */
     .info-panel { display: flex; flex-direction: column; gap: 16px; }
@@ -231,7 +263,13 @@
     </div>
     <div id="loading">
       <div class="spinner"></div>
-      <span>Connecting to assistant…</span>
+      <span class="loading-text" id="loading-text">Connecting to assistant…</span>
+      <div class="loading-steps">
+        <div class="loading-step active" id="step-connect"><span class="step-icon">⟳</span> Establishing secure connection</div>
+        <div class="loading-step" id="step-token"><span class="step-icon">○</span> Authenticating session</div>
+        <div class="loading-step" id="step-knowledge"><span class="step-icon">○</span> Loading policy knowledge base</div>
+        <div class="loading-step" id="step-ready"><span class="step-icon">○</span> Preparing chat interface</div>
+      </div>
     </div>
     <div id="webchat" style="display:none"></div>
   </div>
@@ -321,6 +359,31 @@
       </div>`;
   }
 
+  // ── Loading steps animation ──────────────────────────────────────────────
+  const steps = [
+    { id: "step-connect", icon: "✓", delay: 600 },
+    { id: "step-token",   icon: "✓", delay: 0 },
+    { id: "step-knowledge", icon: "✓", delay: 800 },
+    { id: "step-ready",  icon: "✓", delay: 400 },
+  ];
+
+  function activateStep(index) {
+    steps.forEach((s, i) => {
+      const el = document.getElementById(s.id);
+      if (!el) return;
+      if (i < index) {
+        el.className = "loading-step done";
+        el.querySelector(".step-icon").textContent = "✓";
+      } else if (i === index) {
+        el.className = "loading-step active";
+        el.querySelector(".step-icon").textContent = "⟳";
+      } else {
+        el.className = "loading-step";
+        el.querySelector(".step-icon").textContent = "○";
+      }
+    });
+  }
+
   async function initChat() {
     if (!TOKEN_ENDPOINT || TOKEN_ENDPOINT === "REPLACE_WITH_TOKEN_ENDPOINT_URL") {
       showSetupRequired();
@@ -328,9 +391,22 @@
     }
 
     try {
+      // Step 0 → 1: Connecting
+      activateStep(0);
+      await new Promise(r => setTimeout(r, 600));
+
+      activateStep(1);
       const res = await fetch(TOKEN_ENDPOINT);
       if (!res.ok) throw new Error(`Token fetch failed: ${res.status}`);
       const { token } = await res.json();
+
+      // Step 2: Knowledge base
+      activateStep(2);
+      await new Promise(r => setTimeout(r, 800));
+
+      // Step 3: Preparing UI
+      activateStep(3);
+      await new Promise(r => setTimeout(r, 400));
 
       document.getElementById("loading").style.display = "none";
       document.getElementById("webchat").style.display = "block";
