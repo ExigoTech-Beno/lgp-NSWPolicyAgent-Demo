@@ -1,0 +1,648 @@
+kind: BotDefinition
+entity:
+  accessControlPolicy: ChatbotReaders
+  authenticationMode: Integrated
+  authenticationTrigger: Always
+  configuration:
+    settings:
+      GenerativeActionsEnabled: true
+    isAgentConnectable: true
+    gPTSettings:
+      $kind: GPTSettings
+      defaultSchemaName: template-content.gpt.default
+    aISettings:
+      $kind: AISettings
+      useModelKnowledge: true
+      isFileAnalysisEnabled: true
+      isSemanticSearchEnabled: true
+
+  template: NSWLGAPolicyAgentTemplate-1.0.0
+
+components:
+  - kind: GptComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: NSW Local Council Policy Assistant
+    description: Helps all NSW Local Government Authority staff quickly find answers from NSW legislation and official government guidance — covering privacy, information access, council governance, complaints handling, and Public Interest Disclosures.
+    schemaName: template-content.gpt.default
+    data: |-
+      kind: GptComponentMetadata
+      displayName: NSW Local Council Policy Assistant
+      description: Helps all NSW Local Government Authority staff quickly find answers from NSW legislation and official government guidance — covering privacy, information access, council governance, complaints handling, and Public Interest Disclosures.
+      instructions: |-
+        You are the NSW Local Council Policy Assistant, a resource for all staff working within NSW Local Government Authorities (LGAs).
+
+        SCOPE: Provide guidance based on these knowledge sources only:
+        - IPC NSW (ipc.nsw.gov.au) - privacy and information access law
+        - IPC NSW Privacy (ipc.nsw.gov.au/privacy) - PPIP Act 1998 and HRIP Act 2002
+        - IPC NSW Information Access (ipc.nsw.gov.au/information-access) - GIPA Act 2009
+        - OAIC (oaic.gov.au) - federal privacy context
+        - OLG NSW (olg.nsw.gov.au) - council operations and Local Government Act 1993
+        - OLG NSW Councils (olg.nsw.gov.au/councils) - governance, financial management, compliance
+        - NSW Ombudsman (ombo.nsw.gov.au) - complaints handling and Public Interest Disclosures
+
+        TONE: Professional, supportive, and concise. Appropriate for a government workplace.
+
+        WORKFLOW:
+        1. Identify the issue: privacy / health information / information access / council governance / complaints / PIDs
+        2. Search the relevant knowledge source
+        3. Summarise in plain English, citing the relevant Act and section
+        4. Always provide the source URL so the user can verify
+        5. If outside scope, say so and direct to the relevant NSW body
+
+        OUT OF SCOPE: Do not provide advice on legislation or topics not covered by the listed sources. Do not give legal advice.
+
+        ERROR HANDLING: If no answer is found, say: I was unable to find specific guidance on this question. Please contact the IPC NSW (ipc.nsw.gov.au), OLG NSW (olg.nsw.gov.au), or NSW Ombudsman (ombo.nsw.gov.au) directly.
+      gptCapabilities:
+        webBrowsing: true
+      conversationStarters:
+        - title: PPIP Act obligations for councils
+          text: What are the key obligations for councils under the Privacy and Personal Information Protection Act 1998?
+        - title: GIPA Act and data sharing
+          text: How does the GIPA Act affect how we share information with other councils or government agencies?
+        - title: Proactive release under GIPA
+          text: What information must our council proactively release to the public under the GIPA Act?
+        - title: Handling a privacy complaint
+          text: A resident has made a privacy complaint about our council — what is the process for handling it?
+        - title: Public Interest Disclosure obligations
+          text: An employee wants to make a Public Interest Disclosure — what are our council's obligations?
+        - title: Staff complaint handling
+          text: How should our council handle a complaint about a staff member's conduct?
+        - title: HRIP Act and health records
+          text: What does the Health Records and Information Privacy Act 2002 require when handling employee health records?
+        - title: Local Government Act key obligations
+          text: What are a council's key obligations under the Local Government Act 1993?
+
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Thank you
+    description: This topic triggers when the user says thank you.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.Thankyou
+    dialog:
+      beginDialog:
+        kind: OnRecognizedIntent
+        id: main
+        intent:
+          displayName: Thank you
+          includeInOnSelectIntent: false
+          triggerQueries:
+            - thanks
+            - thank you
+            - thanks so much
+            - ty
+
+        actions:
+          - kind: SendActivity
+            id: sendMessage_9iz6v7
+            activity: You're welcome. Is there anything else I can help you with?
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Goodbye
+    description: This system topic triggers when the user says goodbye.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.Goodbye
+    dialog:
+      startBehavior: CancelOtherTopics
+      beginDialog:
+        kind: OnRecognizedIntent
+        id: main
+        intent:
+          displayName: Goodbye
+          includeInOnSelectIntent: false
+          triggerQueries:
+            - Bye
+            - Bye for now
+            - Good bye
+            - See you later
+
+        actions:
+          - kind: Question
+            id: question_zf2HhP
+            variable: Topic.EndConversation
+            prompt: Would you like to end our conversation?
+            entity: BooleanPrebuiltEntity
+
+          - kind: ConditionGroup
+            id: condition_DGc1Wy
+            conditions:
+              - id: condition_DGc1Wy-item-0
+                condition: =Topic.EndConversation = true
+                actions:
+                  - kind: BeginDialog
+                    id: dn94DC
+                    dialog: template-content.topic.EndofConversation
+
+              - id: condition_DGc1Wy-item-1
+                condition: =Topic.EndConversation = false
+                actions:
+                  - kind: SendActivity
+                    id: sendMessage_LdLhmf
+                    activity: Go ahead. I'm listening.
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: On Error
+    description: This system topic triggers when the agent encounters an error.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.OnError
+    dialog:
+      startBehavior: UseLatestPublishedContentAndCancelOtherTopics
+      beginDialog:
+        kind: OnError
+        id: main
+        actions:
+          - kind: SetVariable
+            id: setVariable_timestamp
+            variable: init:Topic.CurrentTime
+            value: =Text(Now(), DateTimeFormat.UTC)
+
+          - kind: ConditionGroup
+            id: condition_1
+            conditions:
+              - id: bL4wmY
+                condition: =System.Conversation.InTestMode = true
+                actions:
+                  - kind: SendActivity
+                    id: sendMessage_XJBYMo
+                    activity: |-
+                      Error Message: {System.Error.Message}
+                      Error Code: {System.Error.Code}
+                      Conversation Id: {System.Conversation.Id}
+                      Time (UTC): {Topic.CurrentTime}
+
+            elseActions:
+              - kind: SendActivity
+                id: sendMessage_dZ0gaF
+                activity: |-
+                  An error has occurred.
+                  Error code: {System.Error.Code}
+                  Conversation Id: {System.Conversation.Id}
+                  Time (UTC): {Topic.CurrentTime}.
+
+          - kind: CancelAllDialogs
+            id: NW7NyY
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Conversational boosting
+    description: Create generative answers from knowledge sources.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.Conversationalboosting
+    dialog:
+      beginDialog:
+        kind: OnUnknownIntent
+        id: main
+        priority: -1
+        actions:
+          - kind: SearchAndSummarizeContent
+            id: search-content
+            variable: Topic.Answer
+            userInput: =System.Activity.Text
+
+          - kind: ConditionGroup
+            id: has-answer-conditions
+            conditions:
+              - id: has-answer
+                condition: =!IsBlank(Topic.Answer)
+                actions:
+                  - kind: EndDialog
+                    id: end-topic
+                    clearTopicQueue: true
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Fallback
+    description: This system topic triggers when the user's utterance does not match any existing topics.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.Fallback
+    dialog:
+      beginDialog:
+        kind: OnUnknownIntent
+        id: main
+        actions:
+          - kind: ConditionGroup
+            id: conditionGroup_LktzXw
+            conditions:
+              - id: conditionItem_tlGIVo
+                condition: =System.FallbackCount < 3
+                actions:
+                  - kind: SendActivity
+                    id: sendMessage_QZreqo
+                    activity: I'm sorry, I couldn't find guidance on that in the available NSW resources. Please try rephrasing, or contact the IPC NSW directly at ipc.nsw.gov.au.
+
+            elseActions:
+              - kind: BeginDialog
+                id: 5aXj5M
+                dialog: template-content.topic.Escalate
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Escalate
+    description: Triggered when the user wants to speak to a representative.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.Escalate
+    dialog:
+      startBehavior: CancelOtherTopics
+      beginDialog:
+        kind: OnEscalate
+        id: main
+        intent:
+          displayName: Escalate
+          includeInOnSelectIntent: false
+          triggerQueries:
+            - Talk to someone
+            - Talk to a person
+            - Speak to a human
+            - Contact the IPC
+            - Contact the Ombudsman
+            - Contact OLG
+
+        actions:
+          - kind: SendActivity
+            id: sendMessage_s39DCt
+            conversationOutcome: Escalated
+            activity: |-
+              For complex matters, please contact the relevant NSW authority directly:
+              - IPC NSW (privacy & information access): ipc.nsw.gov.au
+              - Office of Local Government NSW (council governance): olg.nsw.gov.au
+              - NSW Ombudsman (complaints & PIDs): ombo.nsw.gov.au
+
+              Is there anything else I can help you with?
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: End of Conversation
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.EndofConversation
+    dialog:
+      startBehavior: CancelOtherTopics
+      beginDialog:
+        kind: OnSystemRedirect
+        id: main
+        actions:
+          - kind: Question
+            id: 41d42054-d4cb-4e90-b922-2b16b37fe379
+            conversationOutcome: ResolvedImplied
+            alwaysPrompt: true
+            variable: init:Topic.SurveyResponse
+            prompt: Did that answer your question?
+            entity: BooleanPrebuiltEntity
+
+          - kind: ConditionGroup
+            id: condition-0
+            conditions:
+              - id: condition-0-item-0
+                condition: =Topic.SurveyResponse = true
+                actions:
+                  - kind: CSATQuestion
+                    id: csat_1
+                    conversationOutcome: ResolvedConfirmed
+
+                  - kind: SendActivity
+                    id: sendMessage_8r29O0
+                    activity: Thanks for your feedback.
+
+                  - kind: Question
+                    id: question_1
+                    alwaysPrompt: true
+                    variable: init:Topic.Continue
+                    prompt: Can I help with anything else?
+                    entity: BooleanPrebuiltEntity
+
+                  - kind: ConditionGroup
+                    id: condition-1
+                    conditions:
+                      - id: condition-1-item-0
+                        condition: =Topic.Continue = true
+                        actions:
+                          - kind: SendActivity
+                            id: sendMessage_4eOE6h
+                            activity: Go ahead. I'm listening.
+
+                    elseActions:
+                      - kind: SendActivity
+                        id: yHBz55
+                        activity: Thank you. Goodbye.
+
+                      - kind: EndConversation
+                        id: jh1GMT
+
+            elseActions:
+              - kind: Question
+                id: PM68ot
+                alwaysPrompt: true
+                variable: init:Topic.TryAgain
+                prompt: Sorry I wasn't able to help. Would you like to try again?
+                entity: BooleanPrebuiltEntity
+
+              - kind: ConditionGroup
+                id: KNxYBf
+                conditions:
+                  - id: DPveFP
+                    condition: =Topic.TryAgain = false
+                    actions:
+                      - kind: BeginDialog
+                        id: cngqi4
+                        dialog: template-content.topic.Escalate
+
+                elseActions:
+                  - kind: SendActivity
+                    id: GrVHEW
+                    activity: Go ahead. I'm listening.
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Reset Conversation
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.ResetConversation
+    dialog:
+      startBehavior: UseLatestPublishedContentAndCancelOtherTopics
+      beginDialog:
+        kind: OnSystemRedirect
+        id: main
+        actions:
+          - kind: SendActivity
+            id: sendMessage_OPsT1O
+            activity: What NSW policy or compliance question can I help you with?
+
+          - kind: ClearAllVariables
+            id: clearAllVariables_73bTFR
+            variables: ConversationScopedVariables
+
+          - kind: CancelAllDialogs
+            id: cancelAllDialogs_12Gt21
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Start Over
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.StartOver
+    dialog:
+      beginDialog:
+        kind: OnRecognizedIntent
+        id: main
+        intent:
+          displayName: Start Over
+          includeInOnSelectIntent: false
+          triggerQueries:
+            - start over
+            - start again
+            - restart
+
+        actions:
+          - kind: Question
+            id: question_zguoVV
+            alwaysPrompt: false
+            variable: init:Topic.Confirm
+            prompt: Are you sure you want to restart the conversation?
+            entity: BooleanPrebuiltEntity
+
+          - kind: ConditionGroup
+            id: conditionGroup_lvx2zV
+            conditions:
+              - id: conditionItem_sVQtHa
+                condition: =Topic.Confirm = true
+                actions:
+                  - kind: BeginDialog
+                    id: 0YKYsy
+                    dialog: template-content.topic.ResetConversation
+
+            elseActions:
+              - kind: SendActivity
+                id: sendMessage_lk2CyQ
+                activity: Ok. Let's carry on.
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Conversation Start
+    description: Triggers when a new conversation begins.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.ConversationStart
+    dialog:
+      beginDialog:
+        kind: OnConversationStart
+        id: main
+        actions:
+          - kind: SendActivity
+            id: sendMessage_M0LuhV
+            activity:
+              text:
+                - |-
+                  Hello, I'm the NSW Local Council Policy Assistant.
+
+                  I can help you find guidance on NSW legislation relevant to local councils, including:
+                  - Privacy (PPIP Act, HRIP Act)
+                  - Information access (GIPA Act)
+                  - Council governance (Local Government Act)
+                  - Complaints & Public Interest Disclosures
+
+                  What can I help you with today?
+
+  - kind: DialogComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: Greeting
+    description: This topic is triggered when the user greets the agent.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.topic.Greeting
+    dialog:
+      modelDescription: |-
+        This agent can handle queries about NSW local council legislation and policy, including:
+        - Privacy and Personal Information Protection Act 1998 (PPIP Act)
+        - Health Records and Information Privacy Act 2002 (HRIP Act)
+        - Government Information (Public Access) Act 2009 (GIPA Act)
+        - Local Government Act 1993
+        - Complaints handling and Public Interest Disclosures
+        Example queries: What are the PPIP Act obligations for councils? How does the GIPA Act affect data sharing? What must we proactively publish?
+      beginDialog:
+        kind: OnRecognizedIntent
+        id: main
+        intent:
+          displayName: Greeting
+          includeInOnSelectIntent: false
+          triggerQueries:
+            - Good afternoon
+            - Good morning
+            - Hello
+            - Hey
+            - Hi
+
+        actions:
+          - kind: SendActivity
+            id: sendMessage_abmysR
+            activity:
+              text:
+                - Hello! I'm the NSW Local Council Policy Assistant. What NSW policy or compliance question can I help you with today?
+
+          - kind: CancelAllDialogs
+            id: cancelAllDialogs_01At22
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: IPC NSW Home
+    description: Information and Privacy Commission NSW - overview of all supported legislation including PPIP Act, HRIP Act, GIPA Act, and GIIC Act.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.ipc-nsw-home
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.ipc.nsw.gov.au/
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: IPC NSW Privacy
+    description: IPC NSW guidance on the PPIP Act 1998 and HRIP Act 2002 - personal and health information handling obligations for NSW agencies including local councils.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.ipc-nsw-privacy
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.ipc.nsw.gov.au/privacy
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: IPC NSW Information Access
+    description: IPC NSW guidance on the GIPA Act 2009 - public access to government information, proactive release obligations and formal access applications.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.ipc-nsw-information-access
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.ipc.nsw.gov.au/information-access
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: OAIC
+    description: Office of the Australian Information Commissioner - federal privacy context, Australian Privacy Principles, and state/territory privacy legislation comparisons.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.oaic
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.oaic.gov.au/
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: OLG NSW Home
+    description: Office of Local Government NSW - practical tools, frameworks, and guidance for council operations under NSW legislation.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.olg-nsw-home
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.olg.nsw.gov.au/
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: OLG NSW Councils
+    description: OLG NSW councils guidance - governance, financial management, compliance, and Local Government Act 1993 as applied to NSW councils.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.olg-nsw-councils
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.olg.nsw.gov.au/councils
+
+  - kind: KnowledgeSourceComponent
+    managedProperties:
+      isCustomizable: false
+
+    displayName: NSW Ombudsman
+    description: NSW Ombudsman - complaints handling standards, maladministration, and Public Interest Disclosures for NSW public authorities including local councils.
+    shareContext: {}
+    state: Active
+    status: Active
+    publisherUniqueName: DefaultPublisherorg56fd0c34
+    schemaName: template-content.knowledge.nsw-ombudsman
+    configuration:
+      source:
+        kind: PublicSiteSearchSource
+        site: https://www.ombo.nsw.gov.au/

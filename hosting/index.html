@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSW Local Council Policy Assistant</title>
+  <style>
+    :root {
+      --nsw-brand-dark:   #002664;
+      --nsw-brand-light:  #d7153a;
+      --nsw-bg:           #f4f5f6;
+      --nsw-white:        #ffffff;
+      --nsw-text:         #22272b;
+      --nsw-border:       #cdd3d6;
+      --chat-height:      600px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--nsw-bg);
+      color: var(--nsw-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ──────────────────────────────── */
+    header {
+      background: var(--nsw-brand-dark);
+      color: var(--nsw-white);
+      padding: 0 24px;
+      border-bottom: 4px solid var(--nsw-brand-light);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+    }
+    .nsw-logo {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-right: 2px solid rgba(255,255,255,0.35);
+      padding-right: 16px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .header-title h1 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .header-title p {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    /* ── Main ────────────────────────────────── */
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ── Chat card ───────────────────────────── */
+    .chat-card {
+      background: var(--nsw-white);
+      border: 1px solid var(--nsw-border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .chat-card-header {
+      background: var(--nsw-brand-dark);
+      color: var(--nsw-white);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      background: #4caf50;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    #webchat {
+      height: var(--chat-height);
+    }
+    #loading {
+      height: var(--chat-height);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #666;
+      font-size: 14px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--nsw-border);
+      border-top-color: var(--nsw-brand-dark);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Info panel ──────────────────────────── */
+    .info-panel { display: flex; flex-direction: column; gap: 16px; }
+
+    .info-card {
+      background: var(--nsw-white);
+      border: 1px solid var(--nsw-border);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+    .info-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--nsw-brand-dark);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .info-card p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #444;
+    }
+
+    .topic-list { list-style: none; }
+    .topic-list li {
+      font-size: 13px;
+      padding: 5px 0 5px 20px;
+      position: relative;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .topic-list li:last-child { border-bottom: none; }
+    .topic-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 4px;
+      color: var(--nsw-brand-dark);
+    }
+
+    .starter-list { list-style: none; }
+    .starter-list li {
+      margin-bottom: 8px;
+    }
+    .starter-btn {
+      background: var(--nsw-bg);
+      border: 1px solid var(--nsw-border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--nsw-brand-dark);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background .15s, border-color .15s;
+    }
+    .starter-btn:hover {
+      background: var(--nsw-brand-dark);
+      color: var(--nsw-white);
+      border-color: var(--nsw-brand-dark);
+    }
+
+    .disclaimer {
+      font-size: 11px;
+      color: #666;
+      line-height: 1.5;
+      padding-top: 4px;
+    }
+
+    /* ── Footer ──────────────────────────────── */
+    footer {
+      background: var(--nsw-brand-dark);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+    footer a { color: rgba(255,255,255,0.85); }
+
+    /* ── Responsive ──────────────────────────── */
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; }
+      .info-panel { order: -1; }
+      :root { --chat-height: 480px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nsw-logo">NSW<br>Government</div>
+    <div class="header-title">
+      <h1>NSW Local Council Policy Assistant</h1>
+      <p>Powered by official NSW government legislation and guidance</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ── Chat ── -->
+  <div class="chat-card">
+    <div class="chat-card-header">
+      <span class="status-dot"></span>
+      Ask a policy or compliance question
+    </div>
+    <div id="loading">
+      <div class="spinner"></div>
+      <span>Connecting to assistant…</span>
+    </div>
+    <div id="webchat" style="display:none"></div>
+  </div>
+
+  <!-- ── Info Panel ── -->
+  <aside class="info-panel">
+
+    <div class="info-card">
+      <h2>About this assistant</h2>
+      <p>This tool helps NSW Local Government Authority staff find guidance from official NSW legislation and government resources — in plain English, with source references.</p>
+    </div>
+
+    <div class="info-card">
+      <h2>Topics covered</h2>
+      <ul class="topic-list">
+        <li>Privacy &amp; Personal Information (PPIP Act 1998)</li>
+        <li>Health Information (HRIP Act 2002)</li>
+        <li>Government Information Access (GIPA Act 2009)</li>
+        <li>Council Governance (Local Government Act 1993)</li>
+        <li>Complaints Handling &amp; Maladministration</li>
+        <li>Public Interest Disclosures (PIDs)</li>
+        <li>Federal Privacy Context (OAIC)</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h2>Example questions</h2>
+      <ul class="starter-list" id="starters">
+        <li><button class="starter-btn">What are council obligations under the PPIP Act?</button></li>
+        <li><button class="starter-btn">How does the GIPA Act affect data sharing?</button></li>
+        <li><button class="starter-btn">What must our council proactively publish?</button></li>
+        <li><button class="starter-btn">How do we handle a privacy complaint?</button></li>
+        <li><button class="starter-btn">What are Public Interest Disclosure obligations?</button></li>
+        <li><button class="starter-btn">What does the HRIP Act say about health records?</button></li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <p class="disclaimer">⚠️ This assistant provides general guidance based on publicly available NSW government resources. It does not constitute legal advice. For complex matters, consult your organisation's legal team or contact the relevant NSW government body directly.</p>
+    </div>
+
+  </aside>
+</main>
+
+<footer>
+  <p>Sources: <a href="https://www.ipc.nsw.gov.au" target="_blank">IPC NSW</a> · <a href="https://www.olg.nsw.gov.au" target="_blank">OLG NSW</a> · <a href="https://www.ombo.nsw.gov.au" target="_blank">NSW Ombudsman</a> · <a href="https://www.oaic.gov.au" target="_blank">OAIC</a> &nbsp;|&nbsp; For official advice contact the relevant NSW government body</p>
+</footer>
+
+<!-- BotFramework-WebChat from CDN -->
+<script src="https://cdn.botframework.com/botframework-webchat/latest/webchat.js"></script>
+<script>
+  // ── CONFIG ───────────────────────────────────────────────────────────────
+  // Paste your Copilot Studio token endpoint URL here.
+  // Get it from: Copilot Studio → Settings → Channels → Custom website → Token Endpoint
+  // Then run: .\scripts\update-token-endpoint.ps1 -TokenEndpoint "https://..."
+  const TOKEN_ENDPOINT = "REPLACE_WITH_TOKEN_ENDPOINT_URL";
+  // ────────────────────────────────────────────────────────────────────────
+
+  function showSetupRequired() {
+    document.getElementById("loading").innerHTML = `
+      <div style="padding:24px;text-align:center;max-width:480px;margin:0 auto">
+        <div style="font-size:32px;margin-bottom:12px">⚙️</div>
+        <h3 style="color:#002664;margin-bottom:8px">Almost ready!</h3>
+        <p style="margin-bottom:16px;color:#444;line-height:1.6">
+          The chat assistant needs one final setup step.<br>
+          Enable the <strong>Custom Website</strong> channel in Copilot Studio, 
+          then run the update script.
+        </p>
+        <div style="background:#f4f5f6;border:1px solid #cdd3d6;border-radius:8px;padding:16px;text-align:left;font-size:13px;line-height:1.8">
+          <strong>Setup steps:</strong><br>
+          1. Open <a href="https://copilotstudio.microsoft.com" target="_blank" style="color:#002664">copilotstudio.microsoft.com</a><br>
+          2. Open <em>NSW Local Council Policy Assistant</em><br>
+          3. Go to <strong>Settings → Channels → Custom website</strong><br>
+          4. Click <strong>Enable</strong> and copy the <em>Token Endpoint URL</em><br>
+          5. Run: <code style="background:#e8eaed;padding:2px 6px;border-radius:3px;font-size:12px">.\scripts\update-token-endpoint.ps1 -TokenEndpoint "https://..."</code>
+        </div>
+      </div>`;
+  }
+
+  function showError(message) {
+    document.getElementById("loading").innerHTML = `
+      <div style="padding:24px;text-align:center">
+        <p style="color:#c00;margin-bottom:8px">Unable to connect to the assistant.</p>
+        <small style="color:#666">${message}</small>
+        <br><br>
+        <button onclick="initChat()" style="padding:8px 16px;background:#002664;color:#fff;border:none;border-radius:4px;cursor:pointer">Retry</button>
+      </div>`;
+  }
+
+  async function initChat() {
+    if (!TOKEN_ENDPOINT || TOKEN_ENDPOINT === "REPLACE_WITH_TOKEN_ENDPOINT_URL") {
+      showSetupRequired();
+      return;
+    }
+
+    try {
+      const res = await fetch(TOKEN_ENDPOINT);
+      if (!res.ok) throw new Error(`Token fetch failed: ${res.status}`);
+      const { token } = await res.json();
+
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("webchat").style.display = "block";
+
+      window.WebChat.renderWebChat(
+        {
+          directLine: window.WebChat.createDirectLine({ token }),
+          userID: "user-" + Math.random().toString(36).substr(2, 9),
+          styleOptions: {
+            accent:                   "#002664",
+            botAvatarBackgroundColor: "#002664",
+            botAvatarInitials:        "NSW",
+            userAvatarBackgroundColor: "#d7153a",
+            bubbleBackground:         "#f4f5f6",
+            bubbleBorderRadius:       8,
+            bubbleFromUserBackground: "#002664",
+            bubbleFromUserTextColor:  "#ffffff",
+            bubbleFromUserBorderRadius: 8,
+            sendBoxButtonColor:       "#002664",
+            timestampFormat:          "relative",
+            hideUploadButton:         true,
+          }
+        },
+        document.getElementById("webchat")
+      );
+
+      // Wire up the example question buttons
+      document.querySelectorAll(".starter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const event = new CustomEvent("webchat:send-message", {
+            detail: { text: btn.textContent.trim() }
+          });
+          document.getElementById("webchat").dispatchEvent(event);
+        });
+      });
+
+    } catch (err) {
+      showError(err.message);
+      console.error("Chat init error:", err);
+    }
+  }
+
+  initChat();
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "_version.comment": "{locked}",
+  "metadata": {
+    "templateName": "NSWLGAPolicyAgentTemplate",
+    "_templateName.comment": "{locked}",
+    "templateVersion": "1.0.0",
+    "_templateVersion.comment": "{locked}",
+    "name": "Agent Name",
+    "description": "A basic agent.",
+    "source": "CopilotStudio",
+    "_source.comment": "{locked}",
+    "quality": "PrivatePreview",
+    "_quality.comment": "{locked}",
+    "iconBase64": null,
+    "_iconBase64.comment": "{locked}",
+    "iconAltText": null,
+    "isGpt": false,
+    "_isGpt.comment": "{locked}",
+    "documentationUri": null,
+    "_documentationUri.comment": "{locked}",
+    "supportedLanguages": [],
+    "_supportedLanguages.comment": "{locked}",
+    "industries": [],
+    "_industries.comment": "{locked}",
+    "categories": [],
+    "_categories.comment": "{locked}"
+  },
+  "content": {
+    "displayName": "Copilot",
+    "description": null,
+    "instructions": null
+  },
+  "customizations": {
+    "schema": {
+      "type": "object",
+      "_type.comment": "{locked}",
+      "properties": {
+        "Property1": {
+          "type": "string",
+          "_type.comment": "{locked}",
+          "title": "An overridable property",
+          "description": "This is a property that can be added anywhere in the content.yml as {{Property1}}. If a value is provided at runtime, that is used, else the default value is used. The description and title are localizable, and depending on the default value, that may also be localizable.",
+          "default": "Default value. If this is something the user can input like a string, it should be localizable. If its to replace a number or a boolean toggle, then no.",
+          "_default.comment": "{locked}"
+        }
+      }
+    }
+  },
+  "spec": {
+    "connectors": [],
+    "knowledgeSources": {
+      "publicSites": [
+        {
+          "name": "IPC NSW Home",
+          "description": "Information and Privacy Commission NSW - overview of all supported legislation including PPIP Act, HRIP Act, GIPA Act, and GIIC Act.",
+          "site": "https://www.ipc.nsw.gov.au/"
+        },
+        {
+          "name": "OAIC",
+          "description": "Office of the Australian Information Commissioner - federal privacy context, Australian Privacy Principles, and state/territory privacy legislation comparisons.",
+          "site": "https://www.oaic.gov.au/"
+        },
+        {
+          "name": "OLG NSW Home",
+          "description": "Office of Local Government NSW - practical tools, frameworks, and guidance for council operations under NSW legislation.",
+          "site": "https://www.olg.nsw.gov.au/"
+        },
+        {
+          "name": "IPC NSW Privacy",
+          "description": "IPC NSW guidance on the PPIP Act 1998 and HRIP Act 2002 - personal and health information handling obligations for NSW agencies including local councils.",
+          "site": "https://www.ipc.nsw.gov.au/privacy"
+        },
+        {
+          "name": "IPC NSW Information Access",
+          "description": "IPC NSW guidance on the GIPA Act 2009 - public access to government information, proactive release obligations and formal access applications.",
+          "site": "https://www.ipc.nsw.gov.au/information-access"
+        },
+        {
+          "name": "OLG NSW Councils",
+          "description": "OLG NSW councils guidance - governance, financial management, compliance, and Local Government Act 1993 as applied to NSW councils.",
+          "site": "https://www.olg.nsw.gov.au/councils"
+        },
+        {
+          "name": "NSW Ombudsman",
+          "description": "NSW Ombudsman - complaints handling standards, maladministration, and Public Interest Disclosures for NSW public authorities including local councils.",
+          "site": "https://www.ombo.nsw.gov.au/"
+        }
+      ]
+    }
+  }
+}

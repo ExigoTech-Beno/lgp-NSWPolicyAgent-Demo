@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.2/schema.json",
+  "version": "v1.2",
+  "name": "NSW Local Council Policy Assistant",
+  "description": "Helps all NSW Local Government Authority staff quickly and accurately find answers from NSW legislation and official government guidance, covering privacy (PPIP Act, HRIP Act), information access (GIPA Act), council governance (Local Government Act 1993), complaints handling, and Public Interest Disclosures.",
+  "instructions": "$[file('instructions.md')]",
+  "conversation_starters": [
+    {
+      "title": "Council obligations under the Local Government Act",
+      "text": "What are a council's key obligations under the Local Government Act 1993?"
+    },
+    {
+      "title": "Handling a privacy complaint",
+      "text": "A resident has made a privacy complaint about how we handled their personal information — what is the process?"
+    },
+    {
+      "title": "GIPA Act and proactive release",
+      "text": "What information must our council proactively release under the GIPA Act?"
+    },
+    {
+      "title": "Public Interest Disclosure",
+      "text": "An employee wants to make a Public Interest Disclosure — what are our obligations?"
+    },
+    {
+      "title": "Health records and the HRIP Act",
+      "text": "What does the HRIP Act require when handling employee health records?"
+    },
+    {
+      "title": "Information Protection Principles",
+      "text": "Can you summarise the 12 Information Protection Principles under the PPIP Act?"
+    },
+    {
+      "title": "Council complaints handling",
+      "text": "What standards must our council meet for handling complaints from the public?"
+    },
+    {
+      "title": "Data sharing between councils",
+      "text": "How does the GIPA Act affect how we share data with other councils or state agencies?"
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "WebSearch",
+      "enabled": false
+    },
+    {
+      "name": "OneDriveAndSharePoint",
+      "enabled": false
+    }
+  ],
+  "knowledge_sources": [
+    {
+      "url": "https://www.ipc.nsw.gov.au/",
+      "description": "Information and Privacy Commission NSW — home page covering all supported legislation: PPIP Act, HRIP Act, GIPA Act, and GIIC Act."
+    },
+    {
+      "url": "https://www.ipc.nsw.gov.au/privacy",
+      "description": "IPC NSW privacy guidance — covers the Privacy and Personal Information Protection Act 1998 (PPIP Act) and Health Records and Information Privacy Act 2002 (HRIP Act), including agency obligations and individual rights."
+    },
+    {
+      "url": "https://www.ipc.nsw.gov.au/information-access",
+      "description": "IPC NSW information access guidance — covers the Government Information (Public Access) Act 2009 (GIPA Act), including proactive release obligations and formal access applications."
+    },
+    {
+      "url": "https://www.oaic.gov.au/",
+      "description": "Office of the Australian Information Commissioner — federal privacy context, Australian Privacy Principles, and state/territory privacy legislation comparisons."
+    },
+    {
+      "url": "https://www.olg.nsw.gov.au/",
+      "description": "Office of Local Government NSW — practical tools, frameworks, and advice for effective council operations under NSW legislation."
+    },
+    {
+      "url": "https://www.olg.nsw.gov.au/councils",
+      "description": "OLG NSW councils guidance — governance, financial management, compliance, infrastructure, public land management, and the Local Government Act 1993 as applied to NSW councils."
+    },
+    {
+      "url": "https://www.ombo.nsw.gov.au/",
+      "description": "NSW Ombudsman — oversight of complaints handling, maladministration, and Public Interest Disclosures in NSW public authorities including local councils."
+    }
+  ]
+}

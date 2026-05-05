@@ -1,0 +1,9 @@
+# Secrets — never commit
+.env
+
+# Build output
+out/
+*.zip
+
+# pac local files
+solution/.DS_Store
