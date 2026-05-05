@@ -97,9 +97,13 @@
     }
     .status-dot {
       width: 8px; height: 8px;
-      background: #4caf50;
+      background: #f5a623;
       border-radius: 50%;
       flex-shrink: 0;
+      transition: background 0.5s ease;
+    }
+    .status-dot.connected {
+      background: #4caf50;
     }
     #webchat {
       height: var(--chat-height);
@@ -145,6 +149,10 @@
     .loading-step.active {
       color: var(--nsw-brand-dark);
       font-weight: 500;
+    }
+    .loading-step.active .step-icon {
+      display: inline-block;
+      animation: spin 1s linear infinite;
     }
     .loading-step.done {
       color: #4caf50;
@@ -270,6 +278,10 @@
         <div class="loading-step" id="step-knowledge"><span class="step-icon">○</span> Loading policy knowledge base</div>
         <div class="loading-step" id="step-ready"><span class="step-icon">○</span> Preparing chat interface</div>
       </div>
+      <div id="loading-hint" style="font-size:12px;color:#aaa;margin-top:8px;text-align:center;line-height:1.6">
+        First load may take up to 30 seconds.
+      </div>
+      <div id="loading-elapsed" style="font-size:12px;color:#bbb;display:none;text-align:center"></div>
     </div>
     <div id="webchat" style="display:none"></div>
   </div>
@@ -390,6 +402,17 @@
       return;
     }
 
+    // Elapsed timer — shows after 5 seconds so users know it's still working
+    const startTime = Date.now();
+    const elapsedEl = document.getElementById("loading-elapsed");
+    const elapsedTimer = setInterval(() => {
+      const secs = Math.floor((Date.now() - startTime) / 1000);
+      if (secs >= 5) {
+        elapsedEl.style.display = "block";
+        elapsedEl.textContent = `Still connecting… (${secs}s)`;
+      }
+    }, 1000);
+
     try {
       // Step 0 → 1: Connecting
       activateStep(0);
@@ -408,8 +431,10 @@
       activateStep(3);
       await new Promise(r => setTimeout(r, 400));
 
+      clearInterval(elapsedTimer);
       document.getElementById("loading").style.display = "none";
       document.getElementById("webchat").style.display = "block";
+      document.querySelector(".status-dot").classList.add("connected");
 
       window.WebChat.renderWebChat(
         {
@@ -444,6 +469,7 @@
       });
 
     } catch (err) {
+      clearInterval(elapsedTimer);
       showError(err.message);
       console.error("Chat init error:", err);
     }
