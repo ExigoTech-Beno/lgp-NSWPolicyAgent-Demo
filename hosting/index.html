@@ -330,8 +330,6 @@
   <p>Sources: <a href="https://www.ipc.nsw.gov.au" target="_blank">IPC NSW</a> · <a href="https://www.olg.nsw.gov.au" target="_blank">OLG NSW</a> · <a href="https://www.ombo.nsw.gov.au" target="_blank">NSW Ombudsman</a> · <a href="https://www.oaic.gov.au" target="_blank">OAIC</a> &nbsp;|&nbsp; For official advice contact the relevant NSW government body</p>
 </footer>
 
-<!-- BotFramework-WebChat from CDN -->
-<script src="https://cdn.botframework.com/botframework-webchat/latest/webchat.js"></script>
 <script>
   // ── CONFIG ───────────────────────────────────────────────────────────────
   // Paste your Copilot Studio token endpoint URL here.
@@ -339,6 +337,24 @@
   // Then run: .\scripts\update-token-endpoint.ps1 -TokenEndpoint "https://..."
   const TOKEN_ENDPOINT = "REPLACE_WITH_TOKEN_ENDPOINT_URL";
   // ────────────────────────────────────────────────────────────────────────
+
+  // Check TOKEN_ENDPOINT immediately — don't wait for webchat.js to load.
+  // webchat.js is only loaded dynamically once we know the endpoint is valid.
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!TOKEN_ENDPOINT || TOKEN_ENDPOINT === "REPLACE_WITH_TOKEN_ENDPOINT_URL") {
+      showSetupRequired();
+    } else {
+      loadWebchatThenInit();
+    }
+  });
+
+  function loadWebchatThenInit() {
+    const script = document.createElement("script");
+    script.src = "https://cdn.botframework.com/botframework-webchat/4.15.9/webchat.js";
+    script.onload = () => initChat();
+    script.onerror = () => showError("Failed to load chat library. Check your internet connection and refresh.");
+    document.head.appendChild(script);
+  }
 
   function showSetupRequired() {
     document.getElementById("loading").innerHTML = `
@@ -397,10 +413,6 @@
   }
 
   async function initChat() {
-    if (!TOKEN_ENDPOINT || TOKEN_ENDPOINT === "REPLACE_WITH_TOKEN_ENDPOINT_URL") {
-      showSetupRequired();
-      return;
-    }
 
     // Elapsed timer — shows after 5 seconds so users know it's still working
     const startTime = Date.now();
@@ -474,8 +486,6 @@
       console.error("Chat init error:", err);
     }
   }
-
-  initChat();
 </script>
 </body>
 </html>
